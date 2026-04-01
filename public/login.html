@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Healthcare Login</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    display: flex;
+    height: 100vh;
+}
+
+/* LEFT SIDE (COLORFUL DESIGN) */
+.left {
+    width: 50%;
+    background: linear-gradient(135deg, #7f7fd5, #86a8e7, #91eae4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-align: center;
+}
+
+.left-box {
+    background: rgba(255,255,255,0.2);
+    padding: 40px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.left h1 {
+    font-size: 36px;
+}
+
+.left p {
+    font-size: 16px;
+}
+
+/* 🔥 CONTACT STYLE */
+.contact {
+    margin-top: 20px;
+    font-size: 14px;
+    color: white;
+}
+
+/* RIGHT SIDE */
+.right {
+    width: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #f6d365, #fda085);
+}
+
+/* LOGIN CARD */
+.box {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 300px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.box h2 {
+    margin-bottom: 20px;
+}
+
+/* INPUT */
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+/* BUTTON */
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+/* FORGOT PASSWORD */
+.forgot {
+    margin-top: 10px;
+    display: block;
+    color: #2575fc;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LEFT SIDE -->
+<div class="left">
+    <div class="left-box">
+        <h1>💜 Healthcare</h1>
+        <p>All your healthcare need on your finger tips</p>
+
+        <!-- 🔥 CONTACT DETAILS LEFT SIDE -->
+        <div class="contact">
+            📞 9876543210 <br>
+            📧 healthcare@gmail.com
+        </div>
+    </div>
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="right">
+    <div class="box">
+        <h2>Welcome User</h2>
+
+        <input id="email" placeholder="Email">
+        <input id="password" type="password" placeholder="Password">
+
+        <button onclick="login()">SIGN IN</button>
+
+        <span class="forgot" onclick="forgotPassword()">Forgot Password?</span>
+    </div>
+</div>
+
+<script>
+async function login() {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("/auth/login", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+        localStorage.setItem("user", JSON.stringify(data.user));
+        window.location = "dashboard.html";
+    } else {
+        alert(data.message);
+    }
+}
+
+function forgotPassword() {
+    const email = prompt("Enter your email:");
+    if (email) {
+        alert("Reset link sent to " + email);
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Billing</h2>
+
+<input id="name" placeholder="Patient">
+<input id="amount" placeholder="Amount">
+<button onclick="addOrUpdate()">Add</button>
+
+<h3>Total: ₹<span id="total">0</span></h3>
+
+<ul id="list"></ul>
+
+<script>
+
+let editId = null;
+
+async function loadBills(){
+
+    const res = await fetch("/bills");
+    const data = await res.json();
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    let total = 0;
+
+    data.forEach(b => {
+
+        total += Number(b.amount);
+
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            ${b.patient} - ₹${b.amount}
+            <button onclick="editBill('${b._id}','${b.patient}','${b.amount}')">Edit</button>
+            <button onclick="deleteBill('${b._id}')">Delete</button>
+        `;
+
+        list.appendChild(li);
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+function editBill(id, patient, amount){
+
+    document.getElementById("name").value = patient;
+    document.getElementById("amount").value = amount;
+
+    editId = id;
+}
+
+async function addOrUpdate(){
+
+    const patient = document.getElementById("name").value;
+    const amount = document.getElementById("amount").value;
+
+    if(editId){
+
+        await fetch("/bills/" + editId, {
+            method:"PUT",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({ patient, amount })
+        });
+
+        editId = null;
+
+    } else {
+
+        await fetch("/bills", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({ patient, amount })
+        });
+    }
+
+    document.getElementById("name").value = "";
+    document.getElementById("amount").value = "";
+
+    loadBills();
+}
+
+async function deleteBill(id){
+
+    await fetch("/bills/" + id, {
+        method:"DELETE"
+    });
+
+    loadBills();
+}
+
+loadBills();
+
+</script>
+
+</body>
+</html>

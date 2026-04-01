@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Appointments</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            text-align: center;
+        }
+
+        .container {
+            width: 70%;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: #2196F3;
+            color: white;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+        }
+
+        .edit-btn {
+            background: orange;
+            color: white;
+        }
+
+        li {
+            list-style: none;
+            background: #eee;
+            margin: 10px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📅 Appointments</h2>
+
+<input id="patient" placeholder="Patient Name">
+<input id="doctor" placeholder="Doctor Name">
+<input id="date" type="date">
+<input id="time" type="time">
+
+<br><br>
+
+<button class="add-btn" onclick="add()">Add Appointment</button>
+
+<hr>
+
+<h3>Appointment List</h3>
+<ul id="list"></ul>
+
+</div>
+
+<script>
+
+// ADD
+async function add() {
+
+    const patientName = document.getElementById("patient").value;
+    const doctorName = document.getElementById("doctor").value;
+    const date = document.getElementById("date").value;
+    const time = document.getElementById("time").value;
+
+    if (!patientName || !doctorName || !date || !time) {
+        alert("Fill all fields");
+        return;
+    }
+
+    await fetch("/appointments", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ patientName, doctorName, date, time })
+    });
+
+    // clear inputs
+    document.getElementById("patient").value = "";
+    document.getElementById("doctor").value = "";
+    document.getElementById("date").value = "";
+    document.getElementById("time").value = "";
+
+    load();
+}
+
+
+// LOAD
+async function load() {
+
+    const res = await fetch("/appointments");
+    const data = await res.json();
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach(a => {
+        list.innerHTML += `
+        <li>
+            <b>Patient:</b> ${a.patientName} <br>
+            <b>Doctor:</b> ${a.doctorName} <br>
+            <b>Date:</b> ${a.date} <br>
+            <b>Time:</b> ${a.time} <br><br>
+
+            <button class="delete-btn" onclick="del('${a._id}')">Delete</button>
+            <button class="edit-btn" onclick="edit('${a._id}','${a.patientName}','${a.doctorName}','${a.date}','${a.time}')">Edit</button>
+        </li>
+        `;
+    });
+}
+
+
+// DELETE
+async function del(id) {
+    await fetch("/appointments/" + id, { method: "DELETE" });
+    load();
+}
+
+
+// EDIT
+async function edit(id, p, d, dt, tm) {
+
+    const patientName = prompt("Patient Name", p);
+    const doctorName = prompt("Doctor Name", d);
+    const date = prompt("Date", dt);
+    const time = prompt("Time", tm);
+
+    if (!patientName || !doctorName || !date || !time) {
+        alert("All fields required");
+        return;
+    }
+
+    await fetch("/appointments/" + id, {
+        method: "PUT",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ patientName, doctorName, date, time })
+    });
+
+    load();
+}
+
+
+// IMPORTANT
+load();
+
+</script>
+
+</body>
+</html>

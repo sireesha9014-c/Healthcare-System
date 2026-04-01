@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+
+    /* 🔥 NEW BACKGROUND */
+    background: linear-gradient(135deg, #89f7fe, #66a6ff);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* CARD */
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 350px;
+    text-align: center;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+h1 {
+    color: #333;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* BUTTON COLORS */
+.patients {
+    background: linear-gradient(135deg, green, darkgreen);
+}
+
+.appointments {
+    background: linear-gradient(135deg, blue, darkblue);
+}
+
+.billing {
+    background: linear-gradient(135deg, purple, indigo);
+}
+
+.logout {
+    background: linear-gradient(135deg, red, darkred);
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🏥 Healthcare Dashboard</h1>
+
+<h2 id="welcome"></h2>
+<p>Manage Patients, Appointments and Billing</p>
+
+<button class="patients" onclick="goPatients()">👨‍⚕️ Patients</button>
+<button class="appointments" onclick="goAppointments()">📅 Appointments</button>
+<button class="billing" onclick="goBilling()">💰 Billing</button>
+
+<br>
+
+<button class="logout" onclick="logout()">Logout</button>
+
+</div>
+
+<script>
+
+// Show username
+const user = JSON.parse(localStorage.getItem("user"));
+if (user) {
+    document.getElementById("welcome").innerText = "Welcome " + user.name;
+}
+
+// Navigation
+function goPatients() {
+    window.location = "patients.html";
+}
+
+function goAppointments() {
+    window.location = "appointments.html";
+}
+
+function goBilling() {
+    window.location = "billing.html";
+}
+
+// Logout
+function logout() {
+    localStorage.removeItem("user");
+    window.location = "login.html";
+}
+
+</script>
+
+</body>
+</html>
